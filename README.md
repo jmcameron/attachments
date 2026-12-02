@@ -21,6 +21,12 @@ are included in current package
 
 The other translations are managed with separate packages under repo [attachments_translations](https://github.com/jmcameron/attachments_translations)
 
+## 2026-12/02 version 5.0.1
+
+- Fix issue [#214](/../../issues/214) Category selector does nothing on click: JS SyntaxError (line breaks inside onclick strings)
+    Preserve entity titles in the Attachments selector / Fix backend select category modal script error
+- Fix issue [#211](/../../issues/211) Update server excludes Joomla 5.4 and 6.2+ (targetplatform in update_pkg.xml
+
 ## 2026-10/31 version 5.0.0
 
 - Fix issue [#206](/../../issues/206) Description and filename fields in Joomla6 backend are illegible

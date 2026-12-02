@@ -6,10 +6,10 @@
 		<element>pkg_attachments</element>
 		<type>package</type>
 		<client>site</client>
-		<version>5.0.0</version>
+		<version>5.0.1</version>
 		<infourl title="Attachments">https://github.com/jmcameron/attachments/</infourl>
 		<downloads>
-			<downloadurl type="full" format="zip">https://github.com/jmcameron/attachments/releases/download/v5.0.0/attachments-5.0.0.zip</downloadurl>
+			<downloadurl type="full" format="zip">https://github.com/jmcameron/attachments/releases/download/v5.0.1/attachments-5.0.1.zip</downloadurl>
 		</downloads>
 		<tags>
 			<tag>Stable</tag>
@@ -18,8 +18,8 @@
 		<maintainerurl>https://github.com/jmcameron/attachments</maintainerurl>
 		<php_minimum>8.0</php_minimum>
 		<targetplatform name="joomla" version="(5\.[01234]|6\.[012])"/>
-		<sha256>27523750AC20BFE164589FEA940409686C9263E9CA982E88DF69B5F11C47102C</sha256>
-		<sha384>B5E54E270B0C0639FDB5EC51A169EBB8AF600352E53B91E23EF0E503846BFCD8173F4DD3B8E76198DAD4D03D2FC01FA0</sha384>
-		<sha512>612F3F3C36A8C3C0261E6CCC8CBB0FF8C018804929D49943D0487CE0AD4C71F41A2430FBE2EB5489871EB3E235DC2DCF83ED8EB27D9B4944DF6338D12E9155AC</sha512>
+		<sha256>8C6FC13675D6FEF615234952BC171810DBB8ACCCD07837C97A79715E74B84ECA</sha256>
+		<sha384>3E2AAE237BC7871C56315EC973650A8743248561F2FE40A8C1DB02EAA56B2F83DE7B5E4C254C2D41B05823A001215ED3</sha384>
+		<sha512>08AEE195360077DBBDEE703FA86DF312245EB7E71663DA2C4FDB20FB91185FBC59EABB5377D3CF92981BF3A9585F2CE7E53E8F8A91E4611430E4BB9BC55C6D5C</sha512>
 	</update>
 </updates>

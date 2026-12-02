@@ -30,11 +30,11 @@ class AttachmentsDefines
 {
     /** The Attachments extension version number
      */
-    public static $ATTACHMENTS_VERSION = '5.0.0';
+    public static $ATTACHMENTS_VERSION = '5.0.1';
 
     /** The Attachments extension version date
      */
-    public static $ATTACHMENTS_VERSION_DATE = 'October 17, 2026';
+    public static $ATTACHMENTS_VERSION_DATE = 'December  2, 2026';
 
     /** Project URL
      */
