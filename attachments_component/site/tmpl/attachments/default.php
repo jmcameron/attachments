@@ -67,6 +67,12 @@ if ($format != 'raw') {
 $html .= "<table>\n";
 $html .= "<caption style=\"caption-side:top\">{$this->title}</caption>\n";
 
+
+if ($this->use_fontawesome_icons) {
+    $faIconsStyle = $this->use_fontawesome_icons_style;
+}
+
+
 // Add the column titles, if requested
 if ($this->show_column_titles) {
     $html .= "<thead>\n<tr>";
@@ -89,8 +95,13 @@ if ($this->show_column_titles) {
     if ($this->show_file_size) {
         $html .= "<th class=\"at_file_size\">" . Text::_('ATTACH_FILE_SIZE') . "</th>";
     }
+    if ($this->show_raw_download) {
+        $img =($this->use_fontawesome_icons) ? '<i class="' . $faIconsStyle . ' fa-download">' :
+                                                HTMLHelper::image("com_attachments/download.gif", "", null, true);
+        $html .= "<th class=\"at_downloads\">" . $img . "</th>";
+    }
     if ($this->secure && $this->show_downloads) {
-        $html .= "<th class=\"at_downloads\">" . Text::_('ATTACH_DOWNLOADS') . "</th>";
+        $html .= "<th class=\"at_number_downloads\">" . Text::_('ATTACH_DOWNLOADS') . "</th>";
     }
     if ($this->show_created_date) {
         $html .= "<th class=\"at_created_date\">" . Text::_('ATTACH_CREATED') . "</th>";
@@ -109,10 +120,6 @@ $html .= "<tbody>\n";
 // Load Bootstrap modal code
 if ($this->file_link_open_mode == 'in_a_popup') {
     AttachmentsJavascript::setupModalJavascript();
-}
-
-if ($this->use_fontawesome_icons) {
-    $faIconsStyle = $this->use_fontawesome_icons_style;
 }
 
 // Construct the lines for the attachments
@@ -243,22 +250,24 @@ for ($i = 0, $n = count($attachments); $i < $n; $i++) {
         $randomId = strtr($randomId, "+/=", "AAA");
         $modalParams['title']  = $this->escape($tooltip);
         $modalParams['url']    = $url;
-        $modalParams['height'] = '80%';
-        $modalParams['width']  = '80%';
+        $modalParams['height'] = '60vh';
+        $modalParams['width']  = '100%';
         $modalParams['bodyHeight'] = '80';
         $modalParams['modalWidth'] = '80';
         if ($this->secure) {
             $url .= "&popup=1";
         }
-        $html .= LayoutHelper::render(
-            'libraries.html.bootstrap.modal.main',
-            [
-                'selector' => 'modal-' . $randomId,
-                'body' => "<iframe src=\"$url\" scrolling=\"auto\" loading=\"lazy\" width='95%' height='95%'>
-                            </iframe>",
-                'params' => $modalParams
-            ]
-        );
+        /* do not add modal if not needed */
+        if ($show_in_modal) {
+            $html .= LayoutHelper::render(
+                'libraries.html.bootstrap.modal.main',
+                [
+                    'selector' => 'modal-' . $randomId,
+                    'body' => "",
+                    'params' => $modalParams
+                ]
+            );
+        }
 
         if ($show_in_modal) {
             $a_class = 'attachment modal-button';
@@ -400,19 +409,25 @@ for ($i = 0, $n = count($attachments); $i < $n; $i++) {
         }
         $html .= '<td class="at_file_size">' . $file_size_str . '</td>';
     }
-    if ($this->show_raw_download &&  $show_in_modal) {
+    if ($this->show_raw_download) {
+        // avoid beeing scanned by javascript it is not a modal link
+        $a_class = 'at_icon';
         $url = Route::_($base_url .
                         "index.php?option=com_attachments&task=download&id=" .
                         (int)$attachment->id . "&raw=1");
+        //add td part also (empty) if not $show_in_modal for the line
         $html .=  '<td class="at_icon">';
-        $tooltip = Text::sprintf('ATTACH_DOWNLOAD_THIS_FILE_S', $actual_filename);
-        if ($this->use_fontawesome_icons) {
-            $html .= "<a class=\"" . $a_class . "\" href=\"$url\"$target title=\"$tooltip\">" .
-                '<i class="' . $faIconsStyle . ' fa-download"></i></a></td>';
-        } else {
-            $html .= "<a class=\"" . $a_class . "\" href=\"$url\"$target title=\"$tooltip\">" .
-                HTMLHelper::image("com_attachments/download.gif", "", null, true) . '</a></td>';
+        if ($show_in_modal) {
+            $tooltip = Text::sprintf('ATTACH_DOWNLOAD_THIS_FILE_S', $actual_filename);
+            if ($this->use_fontawesome_icons) {
+                $html .= "<a class=\"" . $a_class . "\" href=\"$url\"$target title=\"$tooltip\">" .
+                    '<i class="' . $faIconsStyle . ' fa-download"></i></a>';
+            } else {
+                $html .= "<a class=\"" . $a_class . "\" href=\"$url\"$target title=\"$tooltip\">" .
+                    HTMLHelper::image("com_attachments/download.gif", "", null, true) . '</a>';
+            }
         }
+        $html .= '</td>';
     }
     // Show number of downloads (maybe)
     if ($this->secure && $this->show_downloads) {
@@ -455,7 +470,7 @@ for ($i = 0, $n = count($attachments); $i < $n; $i++) {
         $randomId = strtr($randomId, "+/=", "AAA");
         $modalParams['title']  = $this->escape($tooltip);
         $modalParams['url']    = $update_url;
-        $modalParams['height'] = '100%';
+        $modalParams['height'] = '60vh';
         $modalParams['width']  = '100%';
         $modalParams['bodyHeight'] = 75;
         $modalParams['modalWidth'] = 80;
@@ -463,7 +478,11 @@ for ($i = 0, $n = count($attachments); $i < $n; $i++) {
             'libraries.html.bootstrap.modal.main',
             [
                 'selector' => 'modal-' . $randomId,
-                'body' => "<iframe src=\"$update_url\" scrolling=\"yes\" loading=\"lazy\"></iframe>",
+                'body' => "<iframe
+                            src=\"$update_url\"
+                            scrolling=\"yes\"
+                            loading=\"lazy\">
+                           </iframe>",
                 'params' => $modalParams
             ]
         );
@@ -497,10 +516,10 @@ for ($i = 0, $n = count($attachments); $i < $n; $i++) {
             'libraries.html.bootstrap.modal.main',
             [
                 'selector' => 'modal-' . $randomId,
-                'body' => "<iframe width=\"100%\"
-                            height=\"200\"
+                'body' => "<iframe
                             src=\"$delete_url\"
-                            scrolling=\"yes\" loading=\"lazy\">
+                            scrolling=\"yes\"
+                            loading=\"lazy\">
                           </iframe>",
                 'params' => $modalParams
             ]

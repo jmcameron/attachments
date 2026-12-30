@@ -1,4 +1,4 @@
-# attachments 4.2.0
+# Attachments 5.0.0
 
 ## Quick Start
 
@@ -6,7 +6,10 @@ Download <a href="https://github.com/jmcameron/attachments/releases/latest" targ
 
 ## Requirements
 
-Joomla 4.0+ ; the extensions is also compatible with Joomla 5.0+ and Joomla 6.0+
+- **Joomla 6.0+** : (_without enabling "Behaviour - Backward Compatibility 6" plugin_)
+- **Joomla 5.0+** : the extensions is also compatible with Joomla 6.0+
+- **Joomla 4.0+** : the extensions is compatible with Joomla 4.0+ only with version lower that 5.0.0 (last version is [V4.2.5](https://github.com/jmcameron/attachments/releases/tag/v4.2.5)
+
 
 ## Translations
 
@@ -17,6 +20,49 @@ The translations for
 are included in current package
 
 The other translations are managed with separate packages under repo [attachments_translations](https://github.com/jmcameron/attachments_translations)
+
+## 2026-12/02 version 5.0.1
+
+- Fix issue [#214](/../../issues/214) Category selector does nothing on click: JS SyntaxError (line breaks inside onclick strings)
+    Preserve entity titles in the Attachments selector / Fix backend select category modal script error
+- Fix issue [#211](/../../issues/211) Update server excludes Joomla 5.4 and 6.2+ (targetplatform in update_pkg.xml
+
+## 2026-10/31 version 5.0.0
+
+- Fix issue [#206](/../../issues/206) Description and filename fields in Joomla6 backend are illegible
+- Fix issue [#207](/../../issues/207) Joomla 6 deprecations (WIP)
+
+## 2026-08-14 version 4.2.5
+
+- Fixed issue [#204](/../../issues/204) Cut of attachment details, dates, etc., on small mobile devices
+
+## 2026-06-30 version 4.2.4
+
+- Use deprecated Folder class for now to support Joomla 4.4 by @parapente in [#202](/../../pull/202)
+
+## 2026-05-08 version 4.2.3
+
+- Fix Issue [#198](/../../issues/198) : Error when creating a new attachment [#198](/../../pull/198)
+- Fix Issue [#196](/../../issues/196) : Error when changing an attachment on an new article
+- Fix Issue [#194](/../../issues/194) : Fail to install attachment package due to bad compat plugin check [#194](/../../pull/194)
+
+## 2026-03-24 version 4.2.2
+
+- Fix Issue [#181](/../../issues/181) : Add width and height directives Edit attachment iframe via front end
+- Fix Issue [#183](/../../issues/183) : Accessibility error and alert after updating to the latest version of Attachments 4.2.1
+- Fix Issue [#188](/../../issues/188) : Installation error on Joomla 6
+
+
+## 2026-01-06 version 4.2.1
+
+- accept version 6.0 for upgrading
+- Registry is not the correct class for storing access rights by @JLTRY in [#168](/../../pull/168)
+- Use filter_var_array instead of filter_var. Fixes importing csv files by @parapente in [#169](/../../pull/169)
+- Removed unnecessary file and its use. by @yild in [#174](/../../pull/174)
+- Removed unnecessary files and its uses. by @yild in [#175](/../../pull/175)
+- Check using js if we are on mobile and modify the links when needed. by @parapente in [#178](/../../pull/178)
+- Fix order of arguments for onContentBeforeSave event by @parapente in [#173](/../../pull/173)
+- Some fixes after #174 and #175 PR by @yild in [#180](/../../pull/180)
 
 
 ## 2025-11-07 version 4.2.0

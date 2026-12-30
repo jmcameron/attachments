@@ -18,8 +18,8 @@ use JMCameron\Plugin\AttachmentsPluginFramework\AttachmentsPluginManager;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Environment\Browser;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Filesystem\File;
-use Joomla\CMS\Filesystem\Folder;
+use Joomla\Filesystem\File;
+use Joomla\Filesystem\Folder;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
@@ -2020,16 +2020,19 @@ class AttachmentsHelper
         $randomId = strtr($randomId, "+/=", "AAA");
         $modalParams['title']  = $tooltip === null ? '' : htmlspecialchars($tooltip, ENT_QUOTES, 'UTF-8');
         $modalParams['url']    = $url;
-        $modalParams['height'] = '100%';
+        $modalParams['height'] = '60vh';
         $modalParams['width']  = '100%';
-        $modalParams['bodyHeight'] = 75;
+        $modalParams['bodyHeight'] = 80;
         $modalParams['modalWidth'] = 80;
         $links = LayoutHelper::render(
             'libraries.html.bootstrap.modal.main',
             [
                 'selector' => 'modal-' . $randomId,
-                'body' => "<iframe width=\"100%\" height=\"600\" src=\"$url\" scrolling=\"auto\" loading=\"lazy\">
-                           </iframe>",
+                'body' => "<iframe
+                            src=\"$url\"
+                            scrolling=\"auto\"
+                            loading=\"lazy\">
+                            </iframe>",
                 'params' => $modalParams
             ]
         );
