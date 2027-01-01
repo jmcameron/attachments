@@ -305,11 +305,55 @@ class DisplayController extends BaseController
 
         // Bind the info from the form
         $attachment = $this->factory->createTable('Attachment', 'Administrator');
-        if ($attachment_id && !$attachment->load($attachment_id)) {
+        if (($save_type == 'update') && (!$attachment_id || !$attachment->load($attachment_id))) {
             $errmsg = Text::sprintf('ATTACH_ERROR_CANNOT_UPDATE_ATTACHMENT_INVALID_ID_N', $attachment_id) . ' (ERR 9)';
             throw new \Exception($errmsg, 500);
         }
-        if (!$attachment->bind($input->post->getArray())) {
+
+        // Accept only the fields that the forms let a user change. Internal fields,
+        // such as filename_sys and created_by, must never come from the request.
+        $allowed = ['display_name', 'description', 'user_field_1', 'user_field_2', 'user_field_3'];
+        if ($params->get('allow_frontend_access_editing', false)) {
+            $allowed[] = 'access';
+        }
+        if ($attachment_id) {
+            // Check the permissions on the stored attachment, not on the parent named in the request
+            if (!$apm->attachmentsPluginInstalled($attachment->parent_type)) {
+                $errmsg = Text::sprintf('ATTACH_ERROR_INVALID_PARENT_TYPE_S', $attachment->parent_type) . ' (ERR 9B)';
+                throw new \Exception($errmsg, 500);
+            }
+            $old_parent = $apm->getAttachmentsPlugin($attachment->parent_type);
+            if (!$old_parent->userMayEditAttachment($attachment)) {
+                throw new \Exception(Text::_('JERROR_ALERTNOAUTHOR') . ' (ERR 9C)', 403);
+            }
+            if (
+                $old_parent->userMayChangeAttachmentState(
+                    $attachment->parent_id,
+                    $attachment->parent_entity,
+                    $attachment->created_by
+                )
+            ) {
+                $allowed[] = 'state';
+            }
+            // The url of a file attachment is internal, unless it is being changed to a URL attachment
+            if (($attachment->uri_type == 'url') || ($input->getWord('update') == 'url')) {
+                $allowed[] = 'url';
+            }
+        } else {
+            // A new attachment must be a file or a URL
+            if (!in_array($input->getWord('uri_type'), AttachmentsDefines::$LEGAL_URI_TYPES)) {
+                $errmsg = Text::_('ATTACH_ERROR_INVALID_SAVE_PARAMETERS') . ' (ERR 9D)';
+                throw new \Exception($errmsg, 500);
+            }
+            // NOTE: uploadFile() and addUrl() check if the user may set the state
+            array_push($allowed, 'state', 'url', 'uri_type');
+        }
+        $data = array_intersect_key($input->post->getArray(), array_flip($allowed));
+
+        // Use the parent type and entity that were checked above
+        $data['parent_type'] = $parent_type;
+        $data['parent_entity'] = $parent_entity;
+        if (!$attachment->bind($data)) {
             $errmsg = $attachment->getError() . ' (ERR 10)';
             throw new \Exception($errmsg, 500);
         }
@@ -556,10 +600,10 @@ class DisplayController extends BaseController
         }
 
         // First delete the actual attachment files (if any)
-        if ($filename_sys) {
-            if (File::exists($filename_sys)) {
-                File::delete($filename_sys);
-            }
+        // (Never touch a file outside of the attachments directory)
+        $delete_file = AttachmentsHelper::isAttachmentFile($filename_sys);
+        if ($delete_file) {
+            File::delete($filename_sys);
         }
 
         // Delete the entries in the attachments table
@@ -578,7 +622,9 @@ class DisplayController extends BaseController
         ]);
 
         // Clean up after ourselves
-        AttachmentsHelper::cleanDirectory($filename_sys);
+        if ($delete_file) {
+            AttachmentsHelper::cleanDirectory($filename_sys);
+        }
 
         // Get the Itemid
         $Itemid = $input->getInt('Itemid', 1);

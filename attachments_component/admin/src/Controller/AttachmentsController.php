@@ -193,7 +193,7 @@ class AttachmentsController extends AdminController
                 // If we may not delete it, complain!
                 if ($parent->userMayDeleteAttachment($attachment)) {
                     // Delete the actual file
-                    if (File::exists($attachment->filename_sys)) {
+                    if (AttachmentsHelper::isAttachmentFile($attachment->filename_sys)) {
                         File::delete($attachment->filename_sys);
                         AttachmentsHelper::cleanDirectory($attachment->filename_sys);
                     }
