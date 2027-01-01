@@ -851,8 +851,10 @@ class AttachmentController extends FormController
                 $query->select('filename_sys, id')->from('#__attachments')->where('id=' . (int)$attachment->id);
                 $db->setQuery($query, 0, 1);
                 $filename_sys = $db->loadResult();
-                File::delete($filename_sys);
-                AttachmentsHelper::cleanDirectory($filename_sys);
+                if (AttachmentsHelper::isAttachmentFile($filename_sys)) {
+                    File::delete($filename_sys);
+                    AttachmentsHelper::cleanDirectory($filename_sys);
+                }
             } else {
                 // Otherwise switch the file/url to the new parent
                 if ($old_parent_id == null) {

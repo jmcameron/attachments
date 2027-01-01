@@ -145,6 +145,24 @@ class AttachmentsHelper
 
 
     /**
+     * Check that a path is an existing file inside the attachments directory
+     *
+     * @param string $filename_sys full path of the file
+     *
+     * @return bool true if the file exists and is inside the attachments directory
+     */
+    public static function isAttachmentFile($filename_sys)
+    {
+        // NOTE: realpath() resolves '..' and symbolic links
+        $upload_dir = realpath(JPATH_SITE . '/' . AttachmentsDefines::$ATTACHMENTS_SUBDIR);
+        $file = realpath((string)$filename_sys);
+
+        return ($upload_dir !== false) && ($file !== false) && is_file($file)
+            && (strpos($file, $upload_dir . DIRECTORY_SEPARATOR) === 0);
+    }
+
+
+    /**
      * Check the directory corresponding to this path.  If it is empty, delete it.
      * (Assume anything with a trailing DS or '/' is a directory)
      *
@@ -986,7 +1004,7 @@ class AttachmentsHelper
 
         // If we are updating, we may need to delete the old file
         if ($save_type == 'update') {
-            if (($filename_sys != $old_filename_sys) && File::exists($old_filename_sys)) {
+            if (($filename_sys != $old_filename_sys) && AttachmentsHelper::isAttachmentFile($old_filename_sys)) {
                 File::delete($old_filename_sys);
                 AttachmentsHelper::cleanDirectory($old_filename_sys);
             }
@@ -1633,8 +1651,8 @@ class AttachmentsHelper
             $filename = $attachment->filename;
             $filename_sys = $attachment->filename_sys;
 
-            // Make sure the file exists
-            if (!File::exists($filename_sys)) {
+            // Make sure the file exists and is inside the attachments directory
+            if (!AttachmentsHelper::isAttachmentFile($filename_sys)) {
                 $errmsg = Text::sprintf('ATTACH_ERROR_FILE_S_NOT_FOUND_ON_SERVER', $filename) . ' (ERR 44)';
                 throw new \Exception($errmsg, 500);
             }
@@ -1802,7 +1820,10 @@ class AttachmentsHelper
                 $attachment->filename
             );
         }
-        if (!File::move($old_filename_sys, $new_filename_sys)) {
+        if (
+            !AttachmentsHelper::isAttachmentFile($old_filename_sys) ||
+            !File::move($old_filename_sys, $new_filename_sys)
+        ) {
             $new_filename = $new_path . $attachment->filename;
             return Text::sprintf(
                 'ATTACH_ERROR_CANNOT_SWITCH_PARENT_S_RENAMING_FILE_S_FAILED',
