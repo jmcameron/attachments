@@ -18,3 +18,8 @@
 /watch*
 /vendor
 /node_modules
+/.phpunit.result.cache
+/.phpunit.cache
+/.env
+/cypress/screenshots
+/cypress/videos
